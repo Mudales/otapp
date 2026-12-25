@@ -1,0 +1,16 @@
+{
+  "format": "otapp-backup",
+  "version": 1,
+  "kdf": {
+    "name": "scrypt",
+    "salt": "uB5VVznxWE/30a588vEtsQ==",
+    "n": 32768,
+    "r": 8,
+    "p": 1
+  },
+  "cipher": {
+    "name": "AES-256-GCM",
+    "nonce": "cDfN30Kj1COTW1jP"
+  },
+  "data": "6Ye/eUQFnqUw5I5rkCVvbOG6A5Qy+z0h9i01Go7nPV5jY8UyvnopOvnLhwM0OQ0gAyVVec4lTMytoYzPw53pxwDqFg6VC1D0kYP3pocNgBTOZdHbstsKIwK46WWmCU/Q4zjjR5a/BmhdPUyy5HGyu+dj8r7A7G6FBWdtArD+2Uo7aFMZD4kMIoeisxHE1TSBNohcx4TN6N4apvpbj1U4mSWVhuamh5+f4n8xcavHdpnZqVqDqZfuHIwEEXGf+qgBzKQOeShVqlkcpKdrc2TaeMLuMrYJIBMLu9kLR5g/N7weGePi8WKhqMYVBBsswJMCGascb3aWA5j/zIR0hBDGZWayI577WLwL37lx2Pf+lBTZrlipanPE6vl0SP8QIW59cEX6CVnPRb7MwqaX1pGnhfotVdGtgOip2k0roCk5HSMqU1ka68KuhUWKBRQXs71oVlS34Yzj8VKrrRTne/zH3gE/sWjutkwJUzIBMOlsefmgPeu1/gFAqUTPnpDTfOLroFwaGS4rcnN18Rxhksz5znr5lOgSjbv9Lhd06q5HZroJtOA="
+}

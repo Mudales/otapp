@@ -1,0 +1,49 @@
+[package]
+name = "otapp"
+version = "0.4.0"
+description = "OTP authenticator for Android"
+edition = "2021"
+
+[lib]
+name = "otapp_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+data-encoding = "2"
+percent-encoding = "2"
+prost = "0.13"
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+md-5 = "0.10"
+aes-gcm = "0.10"
+scrypt = { version = "0.11", default-features = false }
+getrandom = "0.3"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
+rxing = { version = "0.9", default-features = false, features = ["decoders", "encoding_rs", "multi_barcode_readers", "qrcode"] }
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-biometric = "2"
+
+[dev-dependencies]
+qrcode = { version = "0.14", features = ["image"] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,6 +1,7 @@
 # Builds the Android APK.
 # - Run manually (Actions -> Build APK -> Run workflow) to get a test APK as a build artifact.
-# - Push a tag like v0.2.0 to also publish a GitHub Release with the APK attached.
+# - Push a tag like v0.4.0 (matching the version in src-tauri/tauri.conf.json) to also publish a
+#   GitHub Release with the APK attached.
 name: Build APK
 
 on:
@@ -17,17 +18,26 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
+    - name: Check that the tag matches the app version
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: |
+        grep -q "\"version\": \"${GITHUB_REF_NAME#v}\"" src-tauri/tauri.conf.json
 
     - uses: actions/setup-java@v4
       with:
         distribution: temurin
-        java-version: "17"
+        java-version: "21"
 
-    - name: Install Flet CLI
-      run: pip install "flet[all]==1.0.2"
+    - name: Install the Android NDK
+      run: |
+        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "platforms;android-36"
+        echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+    - name: Install Rust targets and the Tauri CLI
+      run: |
+        rustup update stable
+        rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+        cargo install tauri-cli --version "^2" --locked
 
     - name: Set up signing key
       # Without these secrets the APK is signed with a throwaway debug key and
@@ -37,19 +47,14 @@ jobs:
       if: env.KEYSTORE_BASE64 != ''
       run: |
         echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
-        echo "FLET_ANDROID_SIGNING_KEY_STORE=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+        echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
 
     - name: Build APK
       env:
-        FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        FLET_ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      run: |
-        VERSION_ARGS=""
-        if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-          VERSION_ARGS="--build-version ${GITHUB_REF_NAME#v}"
-        fi
-        FLET=flet ./build.sh --build-number ${{ github.run_number }} $VERSION_ARGS
+        ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      run: ./build.sh
 
     - uses: actions/upload-artifact@v4
       with:
