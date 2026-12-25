@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The UI only talks to the app's own commands",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
